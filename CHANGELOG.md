@@ -9,7 +9,7 @@ This file lists the changes that have occurred since January 2024 in the project
 
 ## Unreleased
 
-## 0.3.3 - 2026-11-24
+## 0.3.3 - 2026-12-20
 
 * Fix build with newer rustc (1.100)
 * Upgrade rfd to 0.15
@@ -24,6 +24,8 @@ This file lists the changes that have occurred since January 2024 in the project
 * Link to the project's GitHub repository at the bottom of the desktop GUI and in `crusader --help`
 * Add pre-built Windows ARM64 binaries
 * Document how to allow Local Network access on macOS
+* Known issue: the Android app builds but crashes at startup,
+  so this release has no pre-built Android app. Use the 0.3.2 Android app instead.
 
 ## 0.3.2 - 2024-10-03
 

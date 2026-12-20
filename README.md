@@ -17,10 +17,16 @@ and latency tests using UDP port 35481.
 The remote web server option uses TCP port 35482.
 Local server discovery uses UDP port 35483.
 
-**Pre-built binaries** for Windows, Mac, Linux,
-and Android are available on the
+**Pre-built binaries** for Windows, Mac, and Linux
+are available on the
 [Releases](https://github.com/Zoxc/crusader/releases) page.
 The GUI is not prebuilt for Linux and must be built from source.
+
+**Android:** The Android app is not currently working:
+it builds, but crashes at startup.
+Use the Android app from the
+[0.3.2 release](https://github.com/Zoxc/crusader/releases/tag/v0.3.2)
+instead.
 
 **Documentation** See the [Documentation](#documentation)
 section below.
