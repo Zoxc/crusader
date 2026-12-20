@@ -60,20 +60,6 @@ jobs:
             cargo: cargo
             gui: false
 
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            friendly: macOS-ARM-64-bit
-            exe_postfix:
-            cargo: cargo
-            gui: true
-
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            friendly: macOS-X86-64-bit
-            exe_postfix:
-            cargo: cargo
-            gui: true
-
           - os: windows-latest
             target: i686-pc-windows-msvc
             friendly: Windows-X86-32-bit

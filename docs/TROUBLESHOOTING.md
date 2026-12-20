@@ -6,7 +6,7 @@
   Check that your firewall is letting those ports through.
 
 * On macOS, the first time you open the pre-built
-  `Crusader` app (or the `crusader` or `crusader-gui` binaries),
+  `Crusader` app (or the `crusader` command line binary),
   the OS refuses to let it run because the app is not notarized by Apple.
   You must use **System Settings -> Privacy & Security -> Open Anyway**
   to approve Crusader to run.

@@ -17,6 +17,7 @@ This file lists the changes that have occurred since January 2024 in the project
 * Upgrade the Android app to eframe 0.31 and winit 0.30, and drop the egui, winit and egui_plot forks
 * Add a universal (Apple Silicon and Intel) macOS app, distributed as a disk image
   that also includes the `crusader` command line binary in a `crusader-cli` folder
+* The macOS disk image replaces the separate ARM and X86 macOS downloads
 * The pre-built macOS binaries now require macOS 11 or newer
 * Use the Crusader icon for the GUI instead of the egui logo
 * Link to the project's GitHub repository in the macOS app's About window
