@@ -87,6 +87,13 @@ jobs:
             exe_postfix: .exe
             cargo: cargo
             gui: true
+
+          - os: windows-latest
+            target: aarch64-pc-windows-msvc
+            friendly: Windows-ARM-64-bit
+            exe_postfix: .exe
+            cargo: cargo
+            gui: true
     steps:
       - uses: actions/checkout@v7
 
