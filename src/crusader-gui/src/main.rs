@@ -8,7 +8,7 @@
 use std::{error::Error, process, sync::Arc};
 
 use crusader_gui_lib::Tester;
-use crusader_lib::version;
+use crusader_lib::{version, REPOSITORY_URL};
 use eframe::{
     egui::{self, Context, FontData, FontDefinitions, FontFamily},
     emath::vec2,
@@ -142,6 +142,14 @@ struct App {
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        // Panels must be added before the CentralPanel, which takes the remaining space.
+        egui::TopBottomPanel::bottom("details").show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                ui.label("Details:");
+                ui.hyperlink(REPOSITORY_URL);
+            });
+        });
+
         egui::CentralPanel::default().show(ctx, |ui| {
             self.tester.show(ctx, ui);
         });

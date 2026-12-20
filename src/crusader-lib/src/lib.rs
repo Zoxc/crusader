@@ -9,6 +9,9 @@
 
 const VERSION: &str = "0.3.3";
 
+/// The project's home page, shown in the GUI and in the command line help.
+pub const REPOSITORY_URL: &str = "https://github.com/Zoxc/crusader";
+
 pub fn version() -> String {
     if !VERSION.ends_with("-dev") {
         VERSION.to_owned()

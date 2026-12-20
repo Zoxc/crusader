@@ -21,6 +21,7 @@ This file lists the changes that have occurred since January 2024 in the project
 * The pre-built macOS binaries now require macOS 11 or newer
 * Use the Crusader icon for the GUI instead of the egui logo
 * Link to the project's GitHub repository in the macOS app's About window
+* Link to the project's GitHub repository at the bottom of the desktop GUI and in `crusader --help`
 * Add pre-built Windows ARM64 binaries
 * Document how to allow Local Network access on macOS
 
