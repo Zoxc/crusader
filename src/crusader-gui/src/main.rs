@@ -8,11 +8,10 @@
 use std::{error::Error, process, sync::Arc};
 
 use crusader_gui_lib::Tester;
-use crusader_lib::version;
+use crusader_lib::{version, REPOSITORY_URL};
 use eframe::{
     egui::{self, Context, FontData, FontDefinitions, FontFamily},
     emath::vec2,
-    Theme,
 };
 #[allow(unused_imports)]
 use font_kit::family_name::FamilyName;
@@ -22,8 +21,7 @@ fn main() {
     env_logger::init();
 
     let mut options = eframe::NativeOptions::default();
-    options.follow_system_theme = false;
-    options.default_theme = Theme::Light;
+    options.viewport = options.viewport.with_icon(app_icon());
 
     crusader_lib::plot::register_fonts();
 
@@ -36,6 +34,7 @@ fn main() {
         options,
         Box::new(move |cc| {
             let ctx = &cc.egui_ctx;
+            ctx.set_theme(egui::Theme::Light);
             let mut style = ctx.style();
             let style_ = Arc::make_mut(&mut style);
 
@@ -85,6 +84,21 @@ fn main() {
     }
 }
 
+/// The icon eframe applies to the running app.
+///
+/// eframe defaults to the egui logo, which on macOS replaces the Dock icon at
+/// runtime. On macOS an empty `IconData` tells eframe to leave the application
+/// icon alone, so the icon from the app bundle (`Crusader.icns`) is used in the
+/// Finder and in the Dock alike. Other platforms get the embedded Crusader icon.
+fn app_icon() -> egui::IconData {
+    if cfg!(target_os = "macos") {
+        egui::IconData::default()
+    } else {
+        eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon-256.png"))
+            .unwrap_or_default()
+    }
+}
+
 fn load_system_font(ctx: &Context) -> Result<(), Box<dyn Error>> {
     let mut fonts = FontDefinitions::default();
 
@@ -107,7 +121,7 @@ fn load_system_font(ctx: &Context) -> Result<(), Box<dyn Error>> {
 
     fonts
         .font_data
-        .insert(UI_FONT.to_owned(), FontData::from_owned(buf));
+        .insert(UI_FONT.to_owned(), Arc::new(FontData::from_owned(buf)));
 
     if let Some(vec) = fonts.families.get_mut(&FontFamily::Proportional) {
         vec.insert(0, UI_FONT.to_owned());
@@ -128,6 +142,14 @@ struct App {
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        // Panels must be added before the CentralPanel, which takes the remaining space.
+        egui::TopBottomPanel::bottom("details").show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                ui.label("Details:");
+                ui.hyperlink(REPOSITORY_URL);
+            });
+        });
+
         egui::CentralPanel::default().show(ctx, |ui| {
             self.tester.show(ctx, ui);
         });

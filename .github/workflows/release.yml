@@ -6,37 +6,35 @@ on:
 
 env:
   CARGO_INCREMENTAL: 0
+  # Oldest macOS the macOS binaries support; keep in step with
+  # LSMinimumSystemVersion in packaging/macos/Info.plist.
+  MACOSX_DEPLOYMENT_TARGET: "11.0"
 
 jobs:
   create-release:
     name: create-release
     runs-on: ubuntu-latest
-    outputs:
-      upload_url: ${{ steps.release.outputs.upload_url }}
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Get the release version from the tag
-        shell: bash
-        run: echo "TAG_NAME=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
+      - uses: actions/checkout@v7
 
       - name: Create GitHub release
-        id: release
-        uses: actions/create-release@v1.1.4
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ env.TAG_NAME }}
-          release_name: Automated build of ${{ env.TAG_NAME }}
-          prerelease: true
-          body_path: .github/workflows/release.md
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ github.ref_name }}"
+          --repo "${{ github.repository }}"
+          --title "Automated build of ${{ github.ref_name }}"
+          --notes-file .github/workflows/release.md
+          --prerelease
 
   release-assets:
     name: Release assets
     needs: create-release
     runs-on: ${{ matrix.build.os }}
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -62,20 +60,6 @@ jobs:
             cargo: cargo
             gui: false
 
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            friendly: macOS-ARM-64-bit
-            exe_postfix:
-            cargo: cargo
-            gui: true
-
-          - os: macos-latest
-            target: x86_64-apple-darwin
-            friendly: macOS-X86-64-bit
-            exe_postfix:
-            cargo: cargo
-            gui: true
-
           - os: windows-latest
             target: i686-pc-windows-msvc
             friendly: Windows-X86-32-bit
@@ -89,14 +73,19 @@ jobs:
             exe_postfix: .exe
             cargo: cargo
             gui: true
-    steps:
-      - uses: actions/checkout@v2
 
-      - uses: actions-rs/toolchain@v1
+          - os: windows-latest
+            target: aarch64-pc-windows-msvc
+            friendly: Windows-ARM-64-bit
+            exe_postfix: .exe
+            cargo: cargo
+            gui: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: stable
-          override: true
-          target: ${{ matrix.build.target }}
+          targets: ${{ matrix.build.target }}
 
       - name: Install cross
         if: matrix.build.cargo == 'cross'
@@ -105,6 +94,7 @@ jobs:
       - name: Install and use musl
         if: matrix.build.os == 'ubuntu-latest' && matrix.build.cargo != 'cross'
         run: |
+          sudo apt-get update
           sudo apt-get install -y --no-install-recommends musl-tools
           echo "CC=musl-gcc" >> $GITHUB_ENV
           echo "AR=ar" >> $GITHUB_ENV
@@ -134,7 +124,7 @@ jobs:
         if: matrix.build.gui
         shell: bash
         run: |
-          cp src/target/${{ matrix.build.target }}/release/crusader-gui${{ matrix.build.exe_postfix }} "crusader-${{ matrix.build.friendly }}/"
+          cp src/target/${{ matrix.build.target }}/release/crusader-gui${{ matrix.build.exe_postfix }} "Crusader-${{ matrix.build.friendly }}/"
 
       - name: Archive output
         if: matrix.build.os == 'windows-latest'
@@ -153,76 +143,36 @@ jobs:
           echo "ASSET=$staging.tar.gz" >> $GITHUB_ENV
 
       - name: Upload archive
-        uses: actions/upload-release-asset@v1.0.2
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ needs.create-release.outputs.upload_url }}
-          asset_name: ${{ env.ASSET }}
-          asset_path: ${{ env.ASSET }}
-          asset_content_type: application/octet-stream
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.ref_name }}" "$ASSET" --repo "${{ github.repository }}"
 
-  release-android-assets:
-    name: Android APK
+  release-macos-universal:
+    name: macOS universal app
     needs: create-release
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
-      - uses: actions-rs/toolchain@v1
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: stable
-          override: true
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
 
-      - name: Install Rust targets
-        run: >
-          rustup target add
-          aarch64-linux-android
-          armv7-linux-androideabi
-          x86_64-linux-android
-          i686-linux-android
+      - name: Build ARM
+        run: cargo build --target aarch64-apple-darwin --release
+        working-directory: src
 
-      - name: Install cargo-ndk
-        run: cargo install cargo-ndk
+      - name: Build X86
+        run: cargo build --target x86_64-apple-darwin --release
+        working-directory: src
 
-      - name: Setup Java
-        uses: actions/setup-java@v3
-        with:
-          distribution: 'temurin'
-          java-version: '17'
+      - name: Package universal app and disk image
+        run: packaging/macos/make-universal.sh dist "${{ github.ref_name }}"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v2
-
-      - name: Build Android Rust crates
-        working-directory: android
-        run: >
-          cargo ndk
-          -t arm64-v8a
-          -t armeabi-v7a
-          -t x86_64
-          -t x86
-          -o app/src/main/jniLibs/ -- build --release
-
-      - name: Decode Keystore
+      - name: Upload disk image
         env:
-            ENCODED_STRING: ${{ secrets.KEYSTORE }}
-        run: echo "$ENCODED_STRING" | base64 -di > ../android.keystore
-
-      - name: Build Android APK
-        working-directory: android
-        run: ./gradlew build
-        env:
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-
-      - name: Upload APK
-        uses: actions/upload-release-asset@v1.0.2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ needs.create-release.outputs.upload_url }}
-          asset_name: Crusader-Android.apk
-          asset_path: android/app/build/outputs/apk/release/app-release.apk
-          asset_content_type: application/octet-stream
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.ref_name }}" dist/Crusader-macOS-Universal.dmg --repo "${{ github.repository }}"

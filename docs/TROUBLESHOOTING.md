@@ -5,11 +5,21 @@
   and port 35483 for discovering other Crusader servers.
   Check that your firewall is letting those ports through.
 
-* On macOS, the first time you double-click
-  the pre-built `crusader` or `crusader-gui` icon,
-  the OS refuses to let it run.
-  You must use **System Preferences -> Privacy & Security**
+* On macOS, the first time you open the pre-built
+  `Crusader` app (or the `crusader` command line binary),
+  the OS refuses to let it run because the app is not notarized by Apple.
+  You must use **System Settings -> Privacy & Security -> Open Anyway**
   to approve Crusader to run.
+
+* On macOS, if a test to another computer fails with
+  `Failed to connect to server` ... `No route to host (os error 65)`
+  (while tests to `127.0.0.1` work),
+  macOS is blocking Crusader's access to the local network.
+  Use **System Settings -> Privacy & Security -> Local Network**
+  to allow access for the app that launches Crusader
+  (your terminal app, such as Terminal or iTerm2,
+  if you run Crusader from the command line),
+  then quit and relaunch that app.
 
 * The message
   `Warning: Load termination timed out. There may be residual untracked traffic in the background.`

@@ -10,12 +10,13 @@ toml = "0.5.9"
 serde = { version = "1.0.137", features = ["derive"] }
 crusader-lib = { path = "../crusader-lib", features = ["server", "client"] }
 tokio = { version = "1.18.2", features = ["full"] }
-eframe = "0.28.1"
-egui_plot = "0.28.1"
-egui_extras = { version = "0.28.1", default-features = false }
+eframe = "0.31"
+egui_plot = "0.31"
+egui_extras = { version = "0.31", default-features = false }
 open = "5.3.0"
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
-rfd = { version = "0.10.0", default-features = false, features = [
+rfd = { version = "0.15", default-features = false, features = [
     "xdg-portal",
+    "async-std",
 ] }

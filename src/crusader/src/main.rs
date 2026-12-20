@@ -5,7 +5,7 @@ use clap_num::si_number;
 use crusader_lib::file_format::RawResult;
 #[cfg(feature = "client")]
 use crusader_lib::test::PlotConfig;
-use crusader_lib::{protocol, version};
+use crusader_lib::{protocol, version, REPOSITORY_URL};
 #[cfg(feature = "client")]
 use crusader_lib::{with_time, Config};
 #[cfg(feature = "client")]
@@ -21,7 +21,7 @@ use {
 };
 
 #[derive(Parser)]
-#[command(version = version())]
+#[command(version = version(), after_help = format!("Details: {REPOSITORY_URL}"))]
 struct Cli {
     #[command(subcommand)]
     command: Commands,

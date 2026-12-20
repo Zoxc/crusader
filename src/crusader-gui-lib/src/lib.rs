@@ -369,9 +369,9 @@ fn hover_popup(
 
         let style = ui.style_mut();
 
-        style.visuals.widgets.inactive.rounding = 50.0.into();
-        style.visuals.widgets.hovered.rounding = 50.0.into();
-        style.visuals.widgets.active.rounding = 50.0.into();
+        style.visuals.widgets.inactive.corner_radius = 50.into();
+        style.visuals.widgets.hovered.corner_radius = 50.into();
+        style.visuals.widgets.active.corner_radius = 50.into();
         style.visuals.widgets.inactive.fg_stroke.color = Color32::from_gray(140);
 
         if active_value {
@@ -683,10 +683,10 @@ impl Tester {
 
             // Latency
             let mut plot = Plot::new((peer, "ping"))
-                .legend(Legend::default().insertion_order(true))
+                .legend(Legend::default().follow_insertion_order(true))
                 .y_axis_min_width(y_axis_size)
-                .link_axis(link, true, false)
-                .link_cursor(link, true, false)
+                .link_axis(link, [true, false])
+                .link_cursor(link, [true, false])
                 .include_x(0.0)
                 .include_x(duration)
                 .include_y(0.0)
@@ -792,8 +792,8 @@ impl Tester {
                 .show_grid(Vec2b::new(true, false))
                 .y_axis_min_width(y_axis_size)
                 .y_axis_formatter(|_, _| String::new())
-                .link_axis(link, true, false)
-                .link_cursor(link, true, false)
+                .link_axis(link, [true, false])
+                .link_cursor(link, [true, false])
                 .center_y_axis(true)
                 .allow_zoom(false)
                 .allow_boxed_zoom(false)
@@ -832,7 +832,7 @@ impl Tester {
                             Line::new(PlotPoints::from_iter(
                                 [[loss, s], [loss, s - s / 5.0]].iter().copied(),
                             ))
-                            .width(3.0)
+                            .width(3.0_f32)
                             .color(color),
                         );
                     }
@@ -933,7 +933,7 @@ impl Tester {
                             FileDialog::new()
                                 .add_filter("Crusader Raw Result", &["crr"])
                                 .add_filter("All files", &["*"])
-                                .set_file_name(&format!("{}.crr", timed("test")))
+                                .set_file_name(format!("{}.crr", timed("test")))
                                 .save_file()
                                 .map(|file| {
                                     if self
@@ -1038,7 +1038,7 @@ impl Tester {
                             let mut dialog = FileDialog::new()
                                 .add_filter("Portable Network Graphics", &["png"])
                                 .add_filter("All files", &["*"])
-                                .set_file_name(&format!("{}.png", name));
+                                .set_file_name(format!("{}.png", name));
 
                             if let Some(file) = self.raw_result_saved.as_ref() {
                                 if let Some(parent) = file.parent() {
@@ -1257,11 +1257,11 @@ impl Tester {
                         .legend(
                             Legend::default()
                                 .color_conflict_handling(ColorConflictHandling::PickFirst)
-                                .insertion_order(true),
+                                .follow_insertion_order(true),
                         )
                         .y_axis_min_width(y_axis_size)
-                        .link_axis(link, true, false)
-                        .link_cursor(link, true, false)
+                        .link_axis(link, [true, false])
+                        .link_cursor(link, [true, false])
                         .include_x(0.0)
                         .include_x(duration)
                         .include_y(0.0)
@@ -1276,7 +1276,7 @@ impl Tester {
                     }
 
                     plot.show(ui, |plot_ui| {
-                        let width = 1.0;
+                        let width = 1.0_f32;
                         if let Some(data) = result.download.as_ref() {
                             let download = data.iter().map(|v| [v.0, v.1]);
                             let download = Line::new(PlotPoints::from_iter(download))
@@ -1336,7 +1336,7 @@ impl Tester {
                                         .gamma_multiply(alpha),
                                 )
                                 .allow_hover(false)
-                                .width(3.5)
+                                .width(3.5_f32)
                                 .name("Download");
 
                             plot_ui.line(download);
@@ -1350,7 +1350,7 @@ impl Tester {
                                         .gamma_multiply(alpha),
                                 )
                                 .allow_hover(false)
-                                .width(3.5)
+                                .width(3.5_f32)
                                 .name("Upload");
 
                             plot_ui.line(upload);
@@ -1364,7 +1364,7 @@ impl Tester {
                                         .gamma_multiply(alpha),
                                 )
                                 .allow_hover(false)
-                                .width(3.5)
+                                .width(3.5_f32)
                                 .name("Download");
 
                             plot_ui.line(download);
@@ -1378,7 +1378,7 @@ impl Tester {
                                         .gamma_multiply(alpha),
                                 )
                                 .allow_hover(false)
-                                .width(3.5)
+                                .width(3.5_f32)
                                 .name("Upload");
 
                             plot_ui.line(upload);
@@ -1392,7 +1392,7 @@ impl Tester {
                                         .gamma_multiply(alpha),
                                 )
                                 .allow_hover(false)
-                                .width(3.5)
+                                .width(3.5_f32)
                                 .name("Aggregate");
 
                             plot_ui.line(both);
@@ -1834,9 +1834,9 @@ impl Tester {
 
             // Latency
             let mut plot = Plot::new("latency-ping")
-                .legend(Legend::default().insertion_order(true))
-                .link_axis(link, true, false)
-                .link_cursor(link, true, false)
+                .legend(Legend::default().follow_insertion_order(true))
+                .link_axis(link, [true, false])
+                .link_cursor(link, [true, false])
                 .include_x(-duration)
                 .include_x(0.0)
                 .include_x(duration * 0.20)
@@ -1902,8 +1902,8 @@ impl Tester {
                 .show_grid(Vec2b::new(true, false))
                 .y_axis_min_width(y_axis_size)
                 .y_axis_formatter(|_, _| String::new())
-                .link_axis(link, true, false)
-                .link_cursor(link, true, false)
+                .link_axis(link, [true, false])
+                .link_cursor(link, [true, false])
                 .center_y_axis(true)
                 .allow_zoom(false)
                 .allow_boxed_zoom(false)
@@ -1945,7 +1945,7 @@ impl Tester {
                         Line::new(PlotPoints::from_iter(
                             [[loss, s], [loss, s - s / 5.0]].iter().copied(),
                         ))
-                        .width(3.0)
+                        .width(3.0_f32)
                         .color(color),
                     );
                 }
