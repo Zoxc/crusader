@@ -20,7 +20,8 @@ use font_kit::{handle::Handle, properties::Properties, source::SystemSource};
 fn main() {
     env_logger::init();
 
-    let options = eframe::NativeOptions::default();
+    let mut options = eframe::NativeOptions::default();
+    options.viewport = options.viewport.with_icon(app_icon());
 
     crusader_lib::plot::register_fonts();
 
@@ -80,6 +81,21 @@ fn main() {
     if let Err(e) = result {
         eprintln!("Failed to run GUI: {}", e);
         process::exit(1);
+    }
+}
+
+/// The icon eframe applies to the running app.
+///
+/// eframe defaults to the egui logo, which on macOS replaces the Dock icon at
+/// runtime. On macOS an empty `IconData` tells eframe to leave the application
+/// icon alone, so the icon from the app bundle (`Crusader.icns`) is used in the
+/// Finder and in the Dock alike. Other platforms get the embedded Crusader icon.
+fn app_icon() -> egui::IconData {
+    if cfg!(target_os = "macos") {
+        egui::IconData::default()
+    } else {
+        eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon-256.png"))
+            .unwrap_or_default()
     }
 }
 
