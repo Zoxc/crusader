@@ -10,12 +10,19 @@
 #   Crusader.app                         universal GUI app bundle (ad-hoc signed),
 #                                        with Crusader.icns generated from media/Crusader.png
 #   crusader                             universal command line binary (ad-hoc signed)
-#   Crusader-macOS-Universal.dmg         disk image holding both, plus an Applications link
+#   Crusader-macOS-Universal.dmg         disk image: Crusader.app with an arrow to an
+#                                        Applications link, and crusader-cli/crusader below
+#
+# The disk image's window layout is in dmg/settings.py. It is applied by dmgbuild,
+# which is installed from PyPI into a temporary virtual environment (needs Python 3.11+
+# and network access).
 #
 # Usage: packaging/macos/make-universal.sh [output-dir] [version]
 #   version defaults to the VERSION constant in src/crusader-lib/src/lib.rs
 
 set -euo pipefail
+
+dmgbuild_version="2.0.0"
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
@@ -67,6 +74,8 @@ iconutil --convert icns --output "$app/Contents/Resources/Crusader.icns" "$icons
 rm -rf "$(dirname "$iconset")"
 sed "s/@VERSION@/$bundle_version/g" "$here/Info.plist" > "$app/Contents/Info.plist"
 printf 'APPL????' > "$app/Contents/PkgInfo"
+# The standard macOS About panel shows Credits.rtf (the link to the project).
+cp "$here/Credits.rtf" "$app/Contents/Resources/Credits.rtf"
 
 echo "==> Ad-hoc signing"
 codesign --force --sign - --timestamp=none "$out/crusader"
@@ -87,11 +96,16 @@ codesign --verify --deep --strict --verbose=2 "$app"
 
 echo "==> Building disk image"
 staging="$(mktemp -d)"
-trap 'rm -rf "$staging"' EXIT
+venv="$(mktemp -d)"
+trap 'rm -rf "$staging" "$venv"' EXIT
+python3 -m venv "$venv"
+"$venv/bin/pip" install --quiet --disable-pip-version-check "dmgbuild==$dmgbuild_version"
 ditto "$app" "$staging/Crusader.app"
-cp -p "$out/crusader" "$staging/crusader"
-ln -s /Applications "$staging/Applications"
+mkdir "$staging/crusader-cli"
+cp -p "$out/crusader" "$staging/crusader-cli/crusader"
 dmg="$out/Crusader-macOS-Universal.dmg"
-hdiutil create -volname "Crusader $version" -srcfolder "$staging" -ov -format UDZO "$dmg"
+"$venv/bin/dmgbuild" -s "$here/dmg/settings.py" \
+    -D staging="$staging" -D background="$here/dmg/background.png" \
+    "Crusader $version" "$dmg"
 
 echo "==> Done: $dmg"

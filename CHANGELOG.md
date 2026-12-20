@@ -14,6 +14,13 @@ This file lists the changes that have occurred since January 2024 in the project
 * Fix build with newer rustc (1.100)
 * Upgrade rfd to 0.15
 * Upgrade egui/eframe to 0.31 and drop the egui_plot fork
+* Upgrade the Android app to eframe 0.31 and winit 0.30, and drop the egui, winit and egui_plot forks
+* Add a universal (Apple Silicon and Intel) macOS app, distributed as a disk image
+  that also includes the `crusader` command line binary in a `crusader-cli` folder
+* The pre-built macOS binaries now require macOS 11 or newer
+* Use the Crusader icon for the GUI instead of the egui logo
+* Link to the project's GitHub repository in the macOS app's About window
+* Document how to allow Local Network access on macOS
 
 ## 0.3.2 - 2024-10-03
 
